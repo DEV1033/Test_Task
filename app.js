@@ -1,4 +1,4 @@
-﻿const tasks = [
+const tasks = [
   {
     task: "Login Page Design",
     due: "03/02/2025",
@@ -55,7 +55,8 @@ const statusClass = {
   Ongoing: "badge-ongoing",
   Completed: "badge-completed",
   Due: "badge-due",
-  "In Review": "badge-review"
+  "In Review": "badge-review",
+  "On Hold": "badge-hold"
 };
 
 const priorityMap = {
@@ -63,6 +64,31 @@ const priorityMap = {
   Medium: { count: 2, color: "var(--prio-medium)" },
   Low: { count: 1, color: "var(--prio-low)" }
 };
+
+const taskList = document.querySelector("#task-list");
+const searchInput = document.querySelector("#search");
+
+const popup = document.querySelector("#task-popup");
+const openTaskPopupBtn = document.querySelector("#open-task-popup");
+const popupForm = document.querySelector("#task-popup-form");
+const popupTitleInput = document.querySelector("#task-popup-title");
+const popupDescriptionInput = document.querySelector("#task-popup-description");
+const popupDateInput = document.querySelector("#task-popup-date");
+const popupCommentInput = document.querySelector("#popup-comment-input");
+const popupSubtaskTitleInput = document.querySelector("#popup-subtask-title");
+const popupSubtaskDescInput = document.querySelector("#popup-subtask-desc");
+const popupSubtaskAddButton = document.querySelector("#popup-subtask-add");
+const popupSubtaskCancelButton = document.querySelector("#popup-subtask-cancel");
+const popupSubtaskFocusButton = document.querySelector("#popup-subtask-focus");
+const popupSubtaskList = document.querySelector("#popup-subtask-list");
+const popupSelects = Array.from(document.querySelectorAll(".popup-select"));
+const popupSections = Array.from(document.querySelectorAll(".popup-section"));
+
+const popupState = {
+  subtasks: []
+};
+
+let lastFocusedElement = null;
 
 function escapeHtml(value) {
   return String(value)
@@ -87,7 +113,7 @@ function buildPriority(priority) {
 
 function rowTemplate(item, index) {
   const status = escapeHtml(item.status);
-  const statusDot = status.toLowerCase().replace(" ", "-");
+  const statusDot = status.toLowerCase().replace(/\s+/g, "-");
   const actionId = `task-${index}`;
   const hasSubtask = Boolean(item.subtask);
 
@@ -113,15 +139,348 @@ function rowTemplate(item, index) {
   `;
 }
 
-function renderRows(filteredTasks) {
-  const list = document.querySelector("#task-list");
+function getSearchQuery() {
+  return searchInput ? searchInput.value.trim().toLowerCase() : "";
+}
 
-  if (!filteredTasks.length) {
-    list.innerHTML = `<article class="task-item"><div class="task-cell" style="padding:16px;text-align:left">No tasks found.</div></article>`;
+function getFilteredTasks() {
+  const query = getSearchQuery();
+
+  if (!query) {
+    return tasks;
+  }
+
+  return tasks.filter((task) => {
+    const haystack = `${task.task} ${task.department} ${task.status} ${task.priority}`.toLowerCase();
+    return haystack.includes(query);
+  });
+}
+
+function renderRows(filteredTasks) {
+  if (!taskList) {
     return;
   }
 
-  list.innerHTML = filteredTasks.map(rowTemplate).join("");
+  if (!filteredTasks.length) {
+    taskList.innerHTML = `<article class="task-item"><div class="task-cell" style="padding:16px;text-align:left">No tasks found.</div></article>`;
+    return;
+  }
+
+  taskList.innerHTML = filteredTasks.map(rowTemplate).join("");
+}
+
+function refreshTaskList() {
+  renderRows(getFilteredTasks());
+}
+
+function getTodayDate() {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const yyyy = now.getFullYear();
+  return `${mm}/${dd}/${yyyy}`;
+}
+
+function closeSelect(select) {
+  const trigger = select.querySelector(".popup-select__trigger");
+  select.classList.remove("is-open");
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
+  }
+}
+
+function closeAllSelects(exceptSelect = null) {
+  popupSelects.forEach((select) => {
+    if (exceptSelect && select === exceptSelect) {
+      return;
+    }
+    closeSelect(select);
+  });
+}
+
+function getSelectValue(name) {
+  const select = popup ? popup.querySelector(`.popup-select[data-select="${name}"]`) : null;
+  return select ? (select.dataset.value || "").trim() : "";
+}
+
+function renderDraftSubtasks() {
+  if (!popupSubtaskList) {
+    return;
+  }
+
+  popupSubtaskList.innerHTML = popupState.subtasks
+    .map((subtask, index) => {
+      const text = subtask.description ? `${subtask.title} - ${subtask.description}` : subtask.title;
+      return `
+        <li>
+          <p>${escapeHtml(text)}</p>
+          <button class="popup-subtask-remove" type="button" data-index="${index}">Remove</button>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+function clearSubtaskEditor() {
+  if (popupSubtaskTitleInput) {
+    popupSubtaskTitleInput.value = "";
+  }
+  if (popupSubtaskDescInput) {
+    popupSubtaskDescInput.value = "";
+  }
+}
+
+function syncSubtaskAddState() {
+  if (!popupSubtaskAddButton || !popupSubtaskTitleInput) {
+    return;
+  }
+
+  const enabled = popupSubtaskTitleInput.value.trim().length > 0;
+  popupSubtaskAddButton.disabled = !enabled;
+  popupSubtaskAddButton.classList.toggle("is-muted", !enabled);
+}
+
+function expandPopupSections() {
+  popupSections.forEach((section) => {
+    const toggle = section.querySelector("[data-section-toggle]");
+    section.classList.remove("is-collapsed");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "true");
+    }
+  });
+}
+
+function resetPopupSelects() {
+  popupSelects.forEach((select) => {
+    const trigger = select.querySelector(".popup-select__trigger");
+    const menuButtons = select.querySelectorAll(".popup-select__menu button");
+
+    select.dataset.value = "";
+    menuButtons.forEach((button) => button.classList.remove("is-selected"));
+    closeSelect(select);
+
+    if (trigger) {
+      trigger.textContent = trigger.dataset.placeholder || trigger.textContent;
+    }
+  });
+}
+
+function resetPopup() {
+  if (popupForm) {
+    popupForm.reset();
+  }
+
+  popupState.subtasks = [];
+  clearSubtaskEditor();
+  renderDraftSubtasks();
+  syncSubtaskAddState();
+  resetPopupSelects();
+  expandPopupSections();
+}
+
+function openPopup() {
+  if (!popup) {
+    return;
+  }
+
+  lastFocusedElement = document.activeElement;
+  popup.classList.add("is-open");
+  popup.setAttribute("aria-hidden", "false");
+  document.body.classList.add("popup-open");
+
+  if (popupTitleInput) {
+    setTimeout(() => popupTitleInput.focus(), 0);
+  }
+}
+
+function closePopup() {
+  if (!popup) {
+    return;
+  }
+
+  popup.classList.remove("is-open");
+  popup.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("popup-open");
+  closeAllSelects();
+  resetPopup();
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", refreshTaskList);
+}
+
+if (openTaskPopupBtn) {
+  openTaskPopupBtn.addEventListener("click", openPopup);
+}
+
+if (popup) {
+  popupSelects.forEach((select) => {
+    const trigger = select.querySelector(".popup-select__trigger");
+    if (trigger && !trigger.dataset.placeholder) {
+      trigger.dataset.placeholder = trigger.textContent.trim();
+    }
+  });
+
+  popup.addEventListener("click", (event) => {
+    const closeControl = event.target.closest("[data-popup-close]");
+    if (closeControl) {
+      closePopup();
+      return;
+    }
+
+    const sectionToggle = event.target.closest("[data-section-toggle]");
+    if (sectionToggle) {
+      const sectionId = sectionToggle.getAttribute("data-section-toggle");
+      const section = sectionId ? document.getElementById(sectionId) : null;
+      if (section) {
+        section.classList.toggle("is-collapsed");
+        sectionToggle.setAttribute("aria-expanded", section.classList.contains("is-collapsed") ? "false" : "true");
+      }
+      return;
+    }
+
+    const removeSubtaskButton = event.target.closest(".popup-subtask-remove");
+    if (removeSubtaskButton) {
+      const index = Number(removeSubtaskButton.dataset.index);
+      if (!Number.isNaN(index)) {
+        popupState.subtasks.splice(index, 1);
+        renderDraftSubtasks();
+      }
+      return;
+    }
+
+    const selectOption = event.target.closest(".popup-select__menu button");
+    if (selectOption) {
+      const select = selectOption.closest(".popup-select");
+      const trigger = select ? select.querySelector(".popup-select__trigger") : null;
+      const value = selectOption.dataset.value || selectOption.textContent.trim();
+
+      if (select && trigger) {
+        select.dataset.value = value;
+        trigger.textContent = value;
+        select.querySelectorAll(".popup-select__menu button").forEach((button) => {
+          button.classList.toggle("is-selected", button === selectOption);
+        });
+        closeSelect(select);
+      }
+      return;
+    }
+
+    const selectTrigger = event.target.closest(".popup-select__trigger");
+    if (selectTrigger) {
+      const select = selectTrigger.closest(".popup-select");
+      if (select) {
+        const shouldOpen = !select.classList.contains("is-open");
+        closeAllSelects(select);
+        if (shouldOpen) {
+          select.classList.add("is-open");
+          selectTrigger.setAttribute("aria-expanded", "true");
+        } else {
+          selectTrigger.setAttribute("aria-expanded", "false");
+        }
+      }
+      return;
+    }
+
+    if (!event.target.closest(".popup-select")) {
+      closeAllSelects();
+    }
+  });
+}
+
+if (popupSubtaskTitleInput) {
+  popupSubtaskTitleInput.addEventListener("input", syncSubtaskAddState);
+}
+
+if (popupSubtaskDescInput) {
+  popupSubtaskDescInput.addEventListener("input", syncSubtaskAddState);
+}
+
+if (popupSubtaskCancelButton) {
+  popupSubtaskCancelButton.addEventListener("click", () => {
+    clearSubtaskEditor();
+    syncSubtaskAddState();
+  });
+}
+
+if (popupSubtaskFocusButton) {
+  popupSubtaskFocusButton.addEventListener("click", () => {
+    if (popupSubtaskTitleInput) {
+      popupSubtaskTitleInput.focus();
+    }
+  });
+}
+
+if (popupSubtaskAddButton) {
+  popupSubtaskAddButton.addEventListener("click", () => {
+    if (!popupSubtaskTitleInput) {
+      return;
+    }
+
+    const title = popupSubtaskTitleInput.value.trim();
+    const description = popupSubtaskDescInput ? popupSubtaskDescInput.value.trim() : "";
+    if (!title) {
+      return;
+    }
+
+    popupState.subtasks.push({ title, description });
+    renderDraftSubtasks();
+    clearSubtaskEditor();
+    syncSubtaskAddState();
+  });
+}
+
+if (popupForm) {
+  popupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (!popupTitleInput) {
+      return;
+    }
+
+    const title = popupTitleInput.value.trim();
+    const description = popupDescriptionInput ? popupDescriptionInput.value.trim() : "";
+    const due = popupDateInput ? popupDateInput.value.trim() : "";
+    const department = getSelectValue("department") || "Design";
+    const priority = getSelectValue("priority") || "Medium";
+    const status = getSelectValue("status") || "Ongoing";
+    const assignee = getSelectValue("assignee");
+    const comment = popupCommentInput ? popupCommentInput.value.trim() : "";
+
+    if (!title) {
+      popupTitleInput.focus();
+      return;
+    }
+
+    const taskName = description ? `${title}: ${description}` : title;
+    const taskDetails = [];
+
+    if (assignee) {
+      taskDetails.push(`Assign to ${assignee}`);
+    }
+    if (comment) {
+      taskDetails.push(`Comment: ${comment}`);
+    }
+    popupState.subtasks.forEach((subtask) => {
+      taskDetails.push(subtask.description ? `${subtask.title} - ${subtask.description}` : subtask.title);
+    });
+
+    tasks.unshift({
+      task: taskName,
+      due: due || getTodayDate(),
+      status,
+      department,
+      priority,
+      subtask: taskDetails.length ? taskDetails.join(" | ") : undefined
+    });
+
+    refreshTaskList();
+    closePopup();
+  });
 }
 
 document.addEventListener("click", (event) => {
@@ -139,16 +498,11 @@ document.addEventListener("click", (event) => {
   button.textContent = item.classList.contains("expanded") ? "Hide Subtask" : "Show Subtask";
 });
 
-const searchInput = document.querySelector("#search");
-if (searchInput) {
-  searchInput.addEventListener("input", () => {
-    const query = searchInput.value.trim().toLowerCase();
-    const filtered = tasks.filter((task) => {
-      const haystack = `${task.task} ${task.department} ${task.status} ${task.priority}`.toLowerCase();
-      return haystack.includes(query);
-    });
-    renderRows(filtered);
-  });
-}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && popup && popup.classList.contains("is-open")) {
+    closePopup();
+  }
+});
 
-renderRows(tasks);
+resetPopup();
+refreshTaskList();

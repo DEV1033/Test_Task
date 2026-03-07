@@ -52,7 +52,7 @@
               Filters
             </button>
           </div>
-          <button class="create-btn" type="button">+ Create a Task</button>
+          <button id="open-task-popup" class="create-btn" type="button">+ Create a Task</button>
         </div>
 
         <article class="alert-card" aria-label="Alert">
@@ -81,6 +81,109 @@
         </section>
       </section>
     </main>
+
+    <div id="task-popup" class="task-popup" aria-hidden="true">
+      <div class="task-popup__backdrop" data-popup-close></div>
+      <section class="task-popup__panel" role="dialog" aria-modal="true" aria-labelledby="task-popup-title">
+        <form id="task-popup-form" class="task-popup__form">
+          <div class="task-popup__content">
+            <div class="popup-top">
+              <div class="popup-headline">
+                <label class="sr-only" for="task-popup-title">Task title</label>
+                <input id="task-popup-title" class="popup-input popup-input-title" type="text" placeholder="Eg. Need to Complete the UI" required />
+                <label class="sr-only" for="task-popup-description">Task description</label>
+                <input id="task-popup-description" class="popup-input popup-input-desc" type="text" placeholder="Description" />
+              </div>
+              <label class="popup-field popup-date">
+                <input id="task-popup-date" type="text" placeholder="Due Date" />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm12 8H5v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9ZM6 8h12V7a1 1 0 0 0-1-1h-1v1a1 1 0 1 1-2 0V6H10v1a1 1 0 1 1-2 0V6H7a1 1 0 0 0-1 1v1Z"></path>
+                </svg>
+              </label>
+            </div>
+
+            <div class="popup-select-row">
+              <div class="popup-select" data-select="assignee">
+                <button class="popup-select__trigger" type="button" aria-expanded="false">Assign to</button>
+                <ul class="popup-select__menu" role="listbox">
+                  <li><button type="button" data-value="Alex">Alex</button></li>
+                  <li><button type="button" data-value="Priya">Priya</button></li>
+                  <li><button type="button" data-value="Jordan">Jordan</button></li>
+                </ul>
+              </div>
+              <div class="popup-select" data-select="department">
+                <button class="popup-select__trigger" type="button" aria-expanded="false">Department</button>
+                <ul class="popup-select__menu" role="listbox">
+                  <li><button type="button" data-value="Design">Design</button></li>
+                  <li><button type="button" data-value="Development">Development</button></li>
+                  <li><button type="button" data-value="Testing">Testing</button></li>
+                </ul>
+              </div>
+              <div class="popup-select" data-select="priority">
+                <button class="popup-select__trigger" type="button" aria-expanded="false">Priority</button>
+                <ul class="popup-select__menu" role="listbox">
+                  <li><button type="button" data-value="High">High</button></li>
+                  <li><button type="button" data-value="Medium">Medium</button></li>
+                  <li><button type="button" data-value="Low">Low</button></li>
+                </ul>
+              </div>
+              <div class="popup-select" data-select="status">
+                <button class="popup-select__trigger" type="button" aria-expanded="false">Status</button>
+                <ul class="popup-select__menu" role="listbox">
+                  <li><button type="button" data-value="Ongoing">Ongoing</button></li>
+                  <li><button type="button" data-value="In Review">In Review</button></li>
+                  <li><button type="button" data-value="Due">Due</button></li>
+                  <li><button type="button" data-value="Completed">Completed</button></li>
+                </ul>
+              </div>
+            </div>
+
+            <section id="popup-subtask" class="popup-section" aria-label="Subtasks">
+              <button class="popup-section__head" type="button" data-section-toggle="popup-subtask" aria-expanded="true">
+                <span>SUBTASK</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7.4 14.6 12 10l4.6 4.6 1.4-1.4-6-6-6 6 1.4 1.4Z"></path>
+                </svg>
+              </button>
+              <div class="popup-section__body">
+                <div class="popup-subtask-editor">
+                  <input id="popup-subtask-title" class="popup-input popup-subtask-title" type="text" placeholder="Eg. Need to Complete the UI" />
+                  <input id="popup-subtask-desc" class="popup-input popup-subtask-desc" type="text" placeholder="Description" />
+                  <div class="popup-subtask-actions">
+                    <button id="popup-subtask-cancel" class="popup-secondary-btn" type="button">Cancel</button>
+                    <button id="popup-subtask-add" class="popup-secondary-btn is-muted" type="button" disabled>Add</button>
+                  </div>
+                </div>
+                <button id="popup-subtask-focus" class="popup-secondary-btn" type="button">+Add Subtask</button>
+                <ul id="popup-subtask-list" class="popup-subtask-list"></ul>
+              </div>
+            </section>
+
+            <section id="popup-comments" class="popup-section" aria-label="Comments">
+              <button class="popup-section__head" type="button" data-section-toggle="popup-comments" aria-expanded="true">
+                <span>COMMENTS</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7.4 9.4 12 14l4.6-4.6L18 10.8l-6 6-6-6 1.4-1.4Z"></path>
+                </svg>
+              </button>
+              <div class="popup-section__body">
+                <label class="popup-field popup-comment">
+                  <input id="popup-comment-input" type="text" placeholder="Comment here" />
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16.2 3.8a3 3 0 0 1 4.2 4.2l-9.6 9.6a3 3 0 0 1-1.5.8l-3.2.6a1 1 0 0 1-1.2-1.2l.6-3.2a3 3 0 0 1 .8-1.5l9.6-9.6Zm2.8 1.4a1 1 0 0 0-1.4 0l-1.1 1.1 2.8 2.8 1.1-1.1a1 1 0 0 0 0-1.4l-1.4-1.4ZM17.9 10.3 15.1 7.5l-7.4 7.4a1 1 0 0 0-.3.5l-.3 1.7 1.7-.3a1 1 0 0 0 .5-.3l7.4-7.4Z"></path>
+                  </svg>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <footer class="task-popup__footer">
+            <button class="popup-secondary-btn" type="button" data-popup-close>Cancel</button>
+            <button class="popup-primary-btn" type="submit">+ Create a Task</button>
+          </footer>
+        </form>
+      </section>
+    </div>
 
     <script src="./app.js"></script>
   </body>
