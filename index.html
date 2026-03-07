@@ -1,0 +1,87 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="page-header">
+        <h1>Dashboard</h1>
+        <p>Manage and view all tasks</p>
+      </header>
+
+      <section class="kpi-grid" aria-label="Task summary">
+        <article class="kpi-card">
+          <h2>Total Tasks Assigned</h2>
+          <p class="kpi-value">12</p>
+        </article>
+        <article class="kpi-card">
+          <h2><span class="dot dot-ongoing"></span> Ongoing Task</h2>
+          <p class="kpi-value">1</p>
+        </article>
+        <article class="kpi-card">
+          <h2><span class="dot dot-completed"></span> Completed</h2>
+          <p class="kpi-value">10</p>
+        </article>
+        <article class="kpi-card">
+          <h2><span class="dot dot-due"></span> Due Task</h2>
+          <p class="kpi-value">1</p>
+        </article>
+        <article class="kpi-card">
+          <h2><span class="dot dot-review"></span> In Review</h2>
+          <p class="kpi-value">1</p>
+        </article>
+      </section>
+
+      <section class="tasks-panel" aria-label="Task list">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <label class="search-field" for="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 4a7 7 0 0 1 5.55 11.27l3.09 3.09a1 1 0 1 1-1.42 1.42l-3.09-3.09A7 7 0 1 1 11 4Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"></path>
+              </svg>
+              <input id="search" type="search" placeholder="Search for tasks" />
+            </label>
+            <button class="filter-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h16v2H4V6Zm3 5h10v2H7v-2Zm3 5h4v2h-4v-2Z"></path>
+              </svg>
+              Filters
+            </button>
+          </div>
+          <button class="create-btn" type="button">+ Create a Task</button>
+        </div>
+
+        <article class="alert-card" aria-label="Alert">
+          <div class="alert-main">
+            <span class="status-badge badge-alert"><span class="dot dot-alert"></span>Alert</span>
+            <p>Run A/B test variations for the signup page design</p>
+            <a href="#" class="details-link">View Details</a>
+          </div>
+          <button class="chevron-btn" type="button" aria-label="Collapse alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.4 9.4 12 14l4.6-4.6L18 10.8l-6 6-6-6 1.4-1.4Z"></path>
+            </svg>
+          </button>
+        </article>
+
+        <section class="table-shell" aria-label="Tasks table">
+          <div class="table-head" role="row">
+            <div role="columnheader">Task</div>
+            <div role="columnheader">Finished by</div>
+            <div role="columnheader">Status</div>
+            <div role="columnheader">Department</div>
+            <div role="columnheader">Priority</div>
+            <div role="columnheader" class="header-action"> </div>
+          </div>
+          <div id="task-list" class="task-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
