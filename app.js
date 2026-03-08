@@ -67,6 +67,10 @@ const priorityMap = {
 
 const taskList = document.querySelector("#task-list");
 const searchInput = document.querySelector("#search");
+const appShell = document.querySelector("#app-shell");
+const sidebarToggle = document.querySelector("#sidebar-toggle");
+const sidebarItems = Array.from(document.querySelectorAll(".sidebar-item"));
+const sidebarVariantImages = Array.from(document.querySelectorAll("[data-compact-src][data-expanded-src]"));
 
 const popup = document.querySelector("#task-popup");
 const openTaskPopupBtn = document.querySelector("#open-task-popup");
@@ -89,6 +93,67 @@ const popupState = {
 };
 
 let lastFocusedElement = null;
+const SIDEBAR_STATE_KEY = "task_dashboard_sidebar_expanded";
+
+function syncSidebarIconVariant(isExpanded) {
+  sidebarVariantImages.forEach((img) => {
+    const nextSource = isExpanded ? img.dataset.expandedSrc : img.dataset.compactSrc;
+    if (nextSource && img.getAttribute("src") !== nextSource) {
+      img.setAttribute("src", nextSource);
+    }
+  });
+}
+
+function setSidebarExpanded(isExpanded) {
+  if (!appShell || !sidebarToggle) {
+    return;
+  }
+
+  syncSidebarIconVariant(isExpanded);
+  appShell.classList.toggle("is-sidebar-expanded", isExpanded);
+  sidebarToggle.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+  sidebarToggle.setAttribute("aria-label", isExpanded ? "Collapse sidebar" : "Expand sidebar");
+}
+
+function saveSidebarState(isExpanded) {
+  try {
+    window.localStorage.setItem(SIDEBAR_STATE_KEY, isExpanded ? "1" : "0");
+  } catch (_error) {
+    // Ignore storage failures (private mode, blocked storage, etc).
+  }
+}
+
+function restoreSidebarState() {
+  if (!appShell || !sidebarToggle) {
+    return;
+  }
+
+  let shouldExpand = false;
+
+  try {
+    shouldExpand = window.localStorage.getItem(SIDEBAR_STATE_KEY) === "1";
+  } catch (_error) {
+    shouldExpand = false;
+  }
+
+  setSidebarExpanded(shouldExpand);
+}
+
+function setActiveSidebarItem(nextItem) {
+  if (!nextItem) {
+    return;
+  }
+
+  sidebarItems.forEach((item) => {
+    const isActive = item === nextItem;
+    item.classList.toggle("is-active", isActive);
+    if (isActive) {
+      item.setAttribute("aria-current", "page");
+    } else {
+      item.removeAttribute("aria-current");
+    }
+  });
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -317,6 +382,27 @@ if (openTaskPopupBtn) {
   openTaskPopupBtn.addEventListener("click", openPopup);
 }
 
+if (sidebarToggle) {
+  sidebarToggle.addEventListener("click", () => {
+    const isExpanded = appShell ? appShell.classList.contains("is-sidebar-expanded") : false;
+    const willExpand = !isExpanded;
+    setSidebarExpanded(willExpand);
+    saveSidebarState(willExpand);
+  });
+}
+
+if (sidebarItems.length) {
+  sidebarItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      setActiveSidebarItem(item);
+
+      if (item.dataset.sidebarItem === "create") {
+        openPopup();
+      }
+    });
+  });
+}
+
 if (popup) {
   popupSelects.forEach((select) => {
     const trigger = select.querySelector(".popup-select__trigger");
@@ -504,5 +590,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+window.addEventListener("resize", restoreSidebarState);
+
+restoreSidebarState();
 resetPopup();
 refreshTaskList();

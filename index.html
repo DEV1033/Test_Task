@@ -7,80 +7,173 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="dashboard">
-      <header class="page-header">
-        <h1>Dashboard</h1>
-        <p>Manage and view all tasks</p>
-      </header>
+    <div id="app-shell" class="app-shell">
+      <aside class="sidebar" aria-label="Sidebar">
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Expand sidebar" aria-expanded="false">
+          <img
+            class="sidebar-toggle__img"
+            src="https://www.figma.com/api/mcp/asset/69a43884-1c81-4774-a32a-648524e623a2"
+            data-compact-src="https://www.figma.com/api/mcp/asset/69a43884-1c81-4774-a32a-648524e623a2"
+            data-expanded-src="https://www.figma.com/api/mcp/asset/2bf5c894-56ed-4167-b1ed-cbd43cbf5c97"
+            alt=""
+          />
+        </button>
 
-      <section class="kpi-grid" aria-label="Task summary">
-        <article class="kpi-card">
-          <h2>Total Tasks Assigned</h2>
-          <p class="kpi-value">12</p>
-        </article>
-        <article class="kpi-card">
-          <h2><span class="dot dot-ongoing"></span> Ongoing Task</h2>
-          <p class="kpi-value">1</p>
-        </article>
-        <article class="kpi-card">
-          <h2><span class="dot dot-completed"></span> Completed</h2>
-          <p class="kpi-value">10</p>
-        </article>
-        <article class="kpi-card">
-          <h2><span class="dot dot-due"></span> Due Task</h2>
-          <p class="kpi-value">1</p>
-        </article>
-        <article class="kpi-card">
-          <h2><span class="dot dot-review"></span> In Review</h2>
-          <p class="kpi-value">1</p>
-        </article>
-      </section>
-
-      <section class="tasks-panel" aria-label="Task list">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <label class="search-field" for="search">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M11 4a7 7 0 0 1 5.55 11.27l3.09 3.09a1 1 0 1 1-1.42 1.42l-3.09-3.09A7 7 0 1 1 11 4Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"></path>
-              </svg>
-              <input id="search" type="search" placeholder="Search for tasks" />
-            </label>
-            <button class="filter-btn" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 6h16v2H4V6Zm3 5h10v2H7v-2Zm3 5h4v2h-4v-2Z"></path>
-              </svg>
-              Filters
-            </button>
-          </div>
-          <button id="open-task-popup" class="create-btn" type="button">+ Create a Task</button>
-        </div>
-
-        <article class="alert-card" aria-label="Alert">
-          <div class="alert-main">
-            <span class="status-badge badge-alert"><span class="dot dot-alert"></span>Alert</span>
-            <p>Run A/B test variations for the signup page design</p>
-            <a href="#" class="details-link">View Details</a>
-          </div>
-          <button class="chevron-btn" type="button" aria-label="Collapse alert">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7.4 9.4 12 14l4.6-4.6L18 10.8l-6 6-6-6 1.4-1.4Z"></path>
-            </svg>
+        <nav class="sidebar-nav" aria-label="Primary">
+          <button class="sidebar-item is-active" type="button" data-sidebar-item="create" aria-current="page" aria-label="Add new search">
+            <span class="sidebar-item__icon" aria-hidden="true">
+              <img
+                class="sidebar-item__img"
+                src="https://www.figma.com/api/mcp/asset/749256a3-7ad8-4816-8858-62c313bff259"
+                data-compact-src="https://www.figma.com/api/mcp/asset/749256a3-7ad8-4816-8858-62c313bff259"
+                data-expanded-src="https://www.figma.com/api/mcp/asset/749256a3-7ad8-4816-8858-62c313bff259"
+                alt=""
+              />
+            </span>
+            <span class="sidebar-item__label">Create New Task</span>
           </button>
+
+          <button class="sidebar-item" type="button" data-sidebar-item="track" aria-label="Your searches">
+            <span class="sidebar-item__icon" aria-hidden="true">
+              <img
+                class="sidebar-item__img"
+                src="https://www.figma.com/api/mcp/asset/961011c2-6081-4d20-9522-76555312d331"
+                data-compact-src="https://www.figma.com/api/mcp/asset/961011c2-6081-4d20-9522-76555312d331"
+                data-expanded-src="https://www.figma.com/api/mcp/asset/961011c2-6081-4d20-9522-76555312d331"
+                alt=""
+              />
+            </span>
+            <span class="sidebar-item__label">Your Tasks History</span>
+          </button>
+
+          <button class="sidebar-item" type="button" data-sidebar-item="bookmarks" aria-label="Saved Candidates">
+            <span class="sidebar-item__icon" aria-hidden="true">
+              <img
+                class="sidebar-item__img"
+                src="https://www.figma.com/api/mcp/asset/96a982ca-50c6-4fd7-ba85-477720e09ffa"
+                data-compact-src="https://www.figma.com/api/mcp/asset/96a982ca-50c6-4fd7-ba85-477720e09ffa"
+                data-expanded-src="https://www.figma.com/api/mcp/asset/149c1ac0-39b9-4384-ade7-e0b7522dcd1e"
+                alt=""
+              />
+            </span>
+            <span class="sidebar-item__label">Saved Tasks</span>
+          </button>
+
+          <button class="sidebar-item" type="button" data-sidebar-item="access" aria-label="Unlocked Candidates">
+            <span class="sidebar-item__icon" aria-hidden="true">
+              <img
+                class="sidebar-item__img"
+                src="https://www.figma.com/api/mcp/asset/210f11b6-176f-4a9f-9a19-0a43cce4ff94"
+                data-compact-src="https://www.figma.com/api/mcp/asset/210f11b6-176f-4a9f-9a19-0a43cce4ff94"
+                data-expanded-src="https://www.figma.com/api/mcp/asset/210f11b6-176f-4a9f-9a19-0a43cce4ff94"
+                alt=""
+              />
+            </span>
+            <span class="sidebar-item__label">Unlocked Rewards</span>
+          </button>
+
+          <button class="sidebar-item sidebar-item--api-compact" type="button" data-sidebar-item="api-compact" aria-label="API">
+            <span class="sidebar-item__icon" aria-hidden="true">
+              <img
+                class="sidebar-item__img"
+                src="https://www.figma.com/api/mcp/asset/1ddb02b9-4a4d-4b23-9304-4f728358d7b9"
+                data-compact-src="https://www.figma.com/api/mcp/asset/1ddb02b9-4a4d-4b23-9304-4f728358d7b9"
+                data-expanded-src="https://www.figma.com/api/mcp/asset/1ddb02b9-4a4d-4b23-9304-4f728358d7b9"
+                alt=""
+              />
+            </span>
+            <span class="sidebar-item__label">API</span>
+          </button>
+        </nav>
+
+        <button class="sidebar-api" type="button" data-sidebar-item="api" aria-label="API">
+          <span class="sidebar-item__icon" aria-hidden="true">
+            <img class="sidebar-item__img" src="https://www.figma.com/api/mcp/asset/8a583951-8a0c-4c84-b871-f514686c5fae" alt="" />
+          </span>
+          <span class="sidebar-api__label">API</span>
+        </button>
+      </aside>
+
+      <main class="dashboard">
+        <header class="page-header">
+          <h1>Dashboard</h1>
+          <p>Manage and view all tasks</p>
+        </header>
+
+        <article class="beta-nudge" aria-label="Beta app nudge">
+          <p>Try the Beta App . It's now available on your mobile device</p>
+          <button class="beta-nudge__cta" type="button">Download the App</button>
         </article>
 
-        <section class="table-shell" aria-label="Tasks table">
-          <div class="table-head" role="row">
-            <div role="columnheader">Task</div>
-            <div role="columnheader">Finished by</div>
-            <div role="columnheader">Status</div>
-            <div role="columnheader">Department</div>
-            <div role="columnheader">Priority</div>
-            <div role="columnheader" class="header-action"> </div>
-          </div>
-          <div id="task-list" class="task-list"></div>
+        <section class="kpi-grid" aria-label="Task summary">
+          <article class="kpi-card">
+            <h2>Total Tasks Assigned</h2>
+            <p class="kpi-value">12</p>
+          </article>
+          <article class="kpi-card">
+            <h2><span class="dot dot-ongoing"></span> Ongoing Task</h2>
+            <p class="kpi-value">1</p>
+          </article>
+          <article class="kpi-card">
+            <h2><span class="dot dot-completed"></span> Completed</h2>
+            <p class="kpi-value">10</p>
+          </article>
+          <article class="kpi-card">
+            <h2><span class="dot dot-due"></span> Due Task</h2>
+            <p class="kpi-value">1</p>
+          </article>
+          <article class="kpi-card">
+            <h2><span class="dot dot-review"></span> In Review</h2>
+            <p class="kpi-value">1</p>
+          </article>
         </section>
-      </section>
-    </main>
+
+        <section class="tasks-panel" aria-label="Task list">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <label class="search-field" for="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 4a7 7 0 0 1 5.55 11.27l3.09 3.09a1 1 0 1 1-1.42 1.42l-3.09-3.09A7 7 0 1 1 11 4Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"></path>
+                </svg>
+                <input id="search" type="search" placeholder="Search for tasks" />
+              </label>
+              <button class="filter-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6h16v2H4V6Zm3 5h10v2H7v-2Zm3 5h4v2h-4v-2Z"></path>
+                </svg>
+                Filters
+              </button>
+            </div>
+            <button id="open-task-popup" class="create-btn" type="button">+ Create a Task</button>
+          </div>
+
+          <article class="alert-card" aria-label="Alert">
+            <div class="alert-main">
+              <span class="status-badge badge-alert"><span class="dot dot-alert"></span>Alert</span>
+              <p>Run A/B test variations for the signup page design</p>
+              <a href="#" class="details-link">View Details</a>
+            </div>
+            <button class="chevron-btn" type="button" aria-label="Collapse alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.4 9.4 12 14l4.6-4.6L18 10.8l-6 6-6-6 1.4-1.4Z"></path>
+              </svg>
+            </button>
+          </article>
+
+          <section class="table-shell" aria-label="Tasks table">
+            <div class="table-head" role="row">
+              <div role="columnheader">Task</div>
+              <div role="columnheader">Finished by</div>
+              <div role="columnheader">Status</div>
+              <div role="columnheader">Department</div>
+              <div role="columnheader">Priority</div>
+              <div role="columnheader" class="header-action"> </div>
+            </div>
+            <div id="task-list" class="task-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
 
     <div id="task-popup" class="task-popup" aria-hidden="true">
       <div class="task-popup__backdrop" data-popup-close></div>
